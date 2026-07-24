@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // PGlite は WASM を含むためサーバー側でバンドルせず外部化する。
+  serverExternalPackages: ["@electric-sql/pglite"],
 };
 
 export default nextConfig;

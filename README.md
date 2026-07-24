@@ -1,5 +1,37 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## 国会デジタル政策発言DB
+
+国会会議録から政府要人（総理・官房長官・外務大臣・外務省）のデジタル政策関連発言を収集・検索するシステム。要件は `REQUIREMENTS.md` を参照。
+
+### 環境変数
+
+`.env.local.example` を `.env.local` にコピーして設定する。
+
+- `DATABASE_URL` — Neon Postgres 接続文字列。**空にすると開発用のローカル PGlite (`./.pglite`) を自動使用**する。
+- `SITE_PASSWORD` — サイト共通パスワード（認証 middleware 用）。
+- `CRON_SECRET` — Vercel Cron 検証トークン。空ならローカル扱いで許可。
+
+### データベース
+
+- **ローカル開発 (PGlite)**: `DATABASE_URL` を空にすると、初回アクセス時に `./drizzle` のマイグレーションが自動適用され、`keywords` が空なら初期キーワードが自動投入される。追加操作は不要。
+- **本番 (Neon)**: `DATABASE_URL` を設定したうえで、スキーマを一度 push する:
+
+  ```bash
+  npm run db:push        # = npx drizzle-kit push
+  ```
+
+- スキーマ変更時のマイグレーション生成:
+
+  ```bash
+  npm run db:generate    # = npx drizzle-kit generate → ./drizzle
+  ```
+
+### 収集の実行
+
+- 週次自動収集: Vercel Cron が `GET /api/cron/sync` を呼ぶ（`vercel.json` 参照）。
+- 手動トリガー: `POST /api/sync`。body `{"keywordId": <id>}` で単一キーワードを全期間再同期、body なしで全キーワード差分同期。
+
 ## Getting Started
 
 First, run the development server:
